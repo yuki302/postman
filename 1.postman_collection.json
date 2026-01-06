@@ -1,0 +1,246 @@
+{
+	"info": {
+		"_postman_id": "7da7338f-54b2-4809-8286-b35b33f326ab",
+		"name": "微信公众平台接口文档",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "34086298",
+		"_collection_link": "https://warped-robot-125870.postman.co/workspace/231%25E6%259C%259F%25E6%258E%25A5%25E5%258F%25A3%25E6%25B5%258B%25E8%25AF%2595%25E5%25AE%259E%25E6%2588%2598%25E7%25BB%2583%25E4%25B9%25A0~c65f9b94-a622-448e-8de8-d8c29d300456/collection/34086298-7da7338f-54b2-4809-8286-b35b33f326ab?action=share&source=collection_link&creator=34086298"
+	},
+	"item": [
+		{
+			"name": "1.获取鉴权码access token接口",
+			"item": [
+				{
+					"name": "1.获取鉴权码access token接口",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"console.log(\"Response data:\", jsonData);\r",
+									"\r",
+									"var token = jsonData.access_token;\r",
+									"console.log(token);\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=wxe3b93e180f812cb1&secret=f9979ade1a464a82cc4892b6d330442e",
+							"protocol": "https",
+							"host": [
+								"api",
+								"weixin",
+								"qq",
+								"com"
+							],
+							"path": [
+								"cgi-bin",
+								"token"
+							],
+							"query": [
+								{
+									"key": "grant_type",
+									"value": "client_credential"
+								},
+								{
+									"key": "appid",
+									"value": "wxe3b93e180f812cb1"
+								},
+								{
+									"key": "secret",
+									"value": "f9979ade1a464a82cc4892b6d330442e"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.获取公众号已创建的标签接口",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"pm.test(\"Body matches string\", function () {\r",
+									"    pm.expect(pm.response.text()).to.include(\"tags\");\r",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://api.weixin.qq.com/cgi-bin/tags/get?access_token={{access_token}}",
+							"protocol": "https",
+							"host": [
+								"api",
+								"weixin",
+								"qq",
+								"com"
+							],
+							"path": [
+								"cgi-bin",
+								"tags",
+								"get"
+							],
+							"query": [
+								{
+									"key": "access_token",
+									"value": "{{access_token}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3.创建标签接口",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"var times = Date.now();\r",
+									"pm.globals.set(\"times\", times);\r",
+									"//console.log(times)\r",
+									"\r",
+									"const sleep = (milliseconds) =>{\r",
+									"    const start = Date.now();\r",
+									"    while(Date.now() <= start +milliseconds){}\r",
+									"};\r",
+									"\r",
+									"console.log(\"请求之前\");"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var tag_id = responseBody.match(new RegExp('\"id\":(.*?),\"'))\r",
+									"//console.log(tag_id[1])\r",
+									"pm.environment.get(\"tag_id\", tag_id[1]);\r",
+									"\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// pm.test(\"Body matches string\", function () {\r",
+									"//     pm.expect(pm.response.text()).to.include(\"码上教育{{$timestamp}}\");\r",
+									"// });\r",
+									"// pm.test(\"Body matches string\", function () {\r",
+									"//     pm.expect(pm.response.text()).to.include(\"码上教育\"+pm.globals.get(\"times\"));\r",
+									"// });\r",
+									"// pm.test(\"Body matches string\", function () {\r",
+									"//     pm.expect(pm.response.text()).to.include(\"码上教育\"+globals[\"times\"]);\r",
+									"// });\r",
+									"\r",
+									"pm.test(\"Body is correct\", function () {\r",
+									"    pm.response.to.have.body(\"码上教育\"+global.times);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "a",
+								"value": "{{$timestamp}}",
+								"type": "text",
+								"disabled": true
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"tag\": {\r\n        \"name\": \"码上教育{{times}}\"\r\n    }\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://api.weixin.qq.com/cgi-bin/tags/create?access_token={{access_token}}",
+							"protocol": "https",
+							"host": [
+								"api",
+								"weixin",
+								"qq",
+								"com"
+							],
+							"path": [
+								"cgi-bin",
+								"tags",
+								"create"
+							],
+							"query": [
+								{
+									"key": "access_token",
+									"value": "{{access_token}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4.编辑标签接口",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "5.删除标签接口",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "1.访问phpwind论坛首页接口",
+			"item": [
+				{
+					"name": "1.访问phpwind论坛首页接口",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
